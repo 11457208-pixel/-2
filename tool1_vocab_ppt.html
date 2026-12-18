@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPELL 01｜生詞簡報製作提示詞生成器</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --bg: #0f111a; --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1f2238 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; color: var(--gold-light); margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 22px; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 22px; }
+    @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
+
+    .vocab-list {
+      background: #171a29;
+      border: 1.5px solid rgba(212,175,55,0.5);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-content: start;
+    }
+    .vocab-btn {
+      background: #232840;
+      color: var(--gold-light);
+      border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 8px;
+      padding: 10px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .vocab-btn:hover, .vocab-btn.active {
+      background: var(--crimson);
+      border-color: var(--gold);
+      color: #fff;
+      font-weight: 800;
+      transform: translateY(-2px);
+    }
+
+    .spellbook {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55), inset 0 0 35px rgba(139,101,20,0.22);
+    }
+    .word-header { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid #8c6d23; padding-bottom: 10px; margin-bottom: 16px; }
+    .word-title { font-size: 2rem; font-weight: 800; color: var(--crimson); }
+    .word-pinyin { font-size: 1.1rem; color: #5c4318; font-weight: 600; }
+    .pos-badge { background: #1a472a; color: #f3e5ab; padding: 2px 10px; border-radius: 20px; font-size: 0.85rem; }
+
+    .info-block { margin-bottom: 14px; }
+    .info-label { font-weight: 800; color: var(--crimson); margin-bottom: 4px; display: block; }
+    .prompt-box {
+      background: #23180c;
+      color: #f3e5ab;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      background: var(--crimson);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .copy-btn:hover { background: #960002; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">SPELL 01</span>
+    </div>
+
+    <h1>🪄 生詞簡報製作提示詞生成器</h1>
+    <p class="hint">點擊左側任一個魔法生詞，右側立即展開「釋義、例句、教學重點」與「一鍵複製簡報 AI 提示詞」。</p>
+
+    <div class="layout">
+      <div class="vocab-list" id="vocabList"></div>
+      <div class="spellbook" id="spellbook"></div>
+    </div>
+  </div>
+
+  <script>
+    const vocabData = [
+      { word: "約", pinyin: "yuē", pos: "動詞", def: "事先說好見面時間或地點，一起做某件事。", example: "我約了朋友一起去看電影。", tip: "可搭配「約＋人＋（時間）＋做某事」，如：約他明天吃飯。" },
+      { word: "電腦展", pinyin: "diànnǎo zhǎn", pos: "名詞", def: "展示最新電腦、科技產品與應用的展覽活動。", example: "我要去看電腦展。", tip: "構詞拆解：「電腦」＋「展（展覽）」，可延伸教書展、畫展。" },
+      { word: "世貿展覽館", pinyin: "shìmào zhǎnlǎnguǎn", pos: "專有名詞", def: "位於台北信義區、台北101附近的大型展覽場地。", example: "我要去世貿展覽館看電腦展。", tip: "搭配台北101方位記憶，幫助學生建立台灣生活地理概念。" },
+      { word: "對面", pinyin: "duìmiàn", pos: "方位詞", def: "面對面、在道路或建築物的另一邊。", example: "我現在要去對面坐公車。", tip: "常用句型：A 在 B（的）對面。" },
+      { word: "直接", pinyin: "zhíjiē", pos: "副詞", def: "不經過中間轉折、不換車或停頓，直達目的地。", example: "公車直接到展覽館，不必換車。", tip: "對比「轉車／換車」，強調路線簡單。" },
+      { word: "不必", pinyin: "búbì", pos: "副詞", def: "不需要、用不著。", example: "公車直接到，不必換車。", tip: "語氣比「不用」稍微正式一點，但課堂可先與「不用」做同義替換。" },
+      { word: "換車", pinyin: "huànchē", pos: "離合詞", def: "在途中改搭另一輛公車或另一條捷運線。", example: "你先坐2號線到台北車站，再換車到展覽館。", tip: "提醒學生這是離合詞，可說「換一次車」。" },
+      { word: "線", pinyin: "xiàn", pos: "名詞", def: "指捷運、公車或鐵路的行駛路線。", example: "你先坐2號線到台北車站。", tip: "可搭配台北捷運顏色線或數字線做實境練習。" },
+      { word: "麻煩", pinyin: "máfan", pos: "形容詞／動詞", def: "手續複雜、不方便、讓人覺得困擾。", example: "聽起來坐捷運比較麻煩。", tip: "本課當形容詞；也可補充禮貌用語「麻煩你了」。" },
+      { word: "一點也不", pinyin: "yìdiǎn yě bù", pos: "副詞結構", def: "完全不、絲毫不（強烈否定）。", example: "一點也不麻煩，捷運比較快。", tip: "強調否定語氣，後面常接形容詞（如：一點也不遠／不貴）。" },
+      { word: "趕快", pinyin: "gǎnkuài", pos: "副詞", def: "抓緊時間、盡快行動。", example: "謝謝！我得趕快走了。", tip: "常與「得（děi）」或祈使句搭配使用。" },
+      { word: "班次", pinyin: "bāncì", pos: "名詞", def: "交通工具依時刻表行駛的次數或頻率。", example: "捷運的班次很多。", tip: "常搭配「多／少／密」，說明交通是否方便。" }
+    ];
+
+    const listEl = document.getElementById('vocabList');
+    const bookEl = document.getElementById('spellbook');
+
+    function renderWord(index) {
+      const item = vocabData[index];
+      document.querySelectorAll('.vocab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+      const promptText = `請幫我設計一頁針對外籍華語學習者（初級進階）的生詞教學簡報，主題風格為「哈利波特魔法學院風」。\n\n目標生詞：${item.word}（${item.pinyin}）\n詞性：${item.pos}\n簡明釋義：${item.def}\n課文例句：${item.example}\n教學重點：${item.tip}\n\n簡報版面請包含：\n1. 大字體生詞與拼音（含聲調顏色標示）\n2. 貼近生活情境的魔法插圖建議\n3. 課文原句與 1 個生活替換例句\n4. 1 題互動小提問（讓學生在課堂上點擊回答）`;
+
+      bookEl.innerHTML = `
+        <div class="word-header">
+          <span class="word-title">${item.word}</span>
+          <span class="word-pinyin">${item.pinyin}</span>
+          <span class="pos-badge">${item.pos}</span>
+        </div>
+        <div class="info-block">
+          <span class="info-label">📖 魔法釋義：</span>
+          <div>${item.def}</div>
+        </div>
+        <div class="info-block">
+          <span class="info-label">💬 課文例句：</span>
+          <div>${item.example}</div>
+        </div>
+        <div class="info-block">
+          <span class="info-label">🎓 教學重點：</span>
+          <div>${item.tip}</div>
+        </div>
+        <div class="info-block">
+          <span class="info-label">🪄 自動生成的簡報製作提示詞（可直接複製）：</span>
+          <div class="prompt-box" id="promptBox">${promptText}</div>
+          <button class="copy-btn" onclick="copyPrompt()">📋 複製這段提示詞</button>
+        </div>
+      `;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('promptBox').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('已複製魔法提示詞！可以貼去 ChatGPT / Gamma / Canva 製作簡報囉。');
+      });
+    }
+
+    vocabData.forEach((item, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'vocab-btn';
+      btn.textContent = item.word;
+      btn.onclick = () => renderWord(i);
+      listEl.appendChild(btn);
+    });
+
+    renderWord(0);
+  </script>
+</body>
+</html>
