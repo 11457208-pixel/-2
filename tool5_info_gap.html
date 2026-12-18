@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPELL 05｜Information Gap 資訊差工作單</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; --ravenclaw: #0e1a40; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1f2238 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 18px; }
+
+    .role-tabs { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .role-btn {
+      background: #1b2033;
+      color: var(--gold-light);
+      border: 1.5px solid rgba(212,175,55,0.5);
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .role-btn.active { background: var(--crimson); border-color: var(--gold); color: #fff; }
+
+    .sheet {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+    }
+    .sheet h2 { color: var(--crimson); border-bottom: 2px solid #8c6d23; padding-bottom: 8px; margin-bottom: 16px; }
+    .gap-card {
+      background: #ebd7aa;
+      border: 1px solid #b59247;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .gap-card:hover { background: #e3c88b; }
+    .gap-title { font-weight: 800; color: var(--crimson); display: flex; justify-content: space-between; align-items: center; }
+    .gap-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #8c6d23;
+      display: none;
+      line-height: 1.7;
+    }
+    .gap-detail.open { display: block; }
+    .badge { background: var(--ravenclaw); color: var(--gold-light); padding: 2px 10px; border-radius: 16px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">SPELL 05</span>
+    </div>
+
+    <h1>🔮 Information Gap 資訊差工作單</h1>
+    <p class="hint">先選擇你的角色（巫師 A 或 B），再<strong>點擊每一個未知的任務格子</strong>，即可直接展開「應該怎麼問」與「隱藏答案」。</p>
+
+    <div class="role-tabs">
+      <button class="role-btn active" id="btnA" onclick="setRole('A')">🧙‍♀️ 學生 A（如玉視角）</button>
+      <button class="role-btn" id="btnB" onclick="setRole('B')">🧙‍♂️ 學生 B（安同視角）</button>
+    </div>
+
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <script>
+    const data = {
+      A: {
+        title: "學生 A（如玉）的秘密任務卷軸",
+        intro: "你已知的資訊：你要去「世貿展覽館」看「電腦展」，原本想去對面坐公車。請點擊下方卡片向同學詢問你不知道的資訊：",
+        items: [
+          { q: "❓ 任務 1：安同今天約了誰、要去哪裡？", ask: "你可以問：「安同，你今天要去哪裡？」", ans: "隱藏答案：安同約了朋友一起去看電影。", tip: "目標詞：約" },
+          { q: "❓ 任務 2：坐捷運怎麼去世貿展覽館？", ask: "你可以問：「捷運要怎麼坐？會不會很麻煩？」", ans: "隱藏答案：先坐 2 號線到台北車站，再換車到展覽館。", tip: "目標詞：線、換車、一點也不" },
+          { q: "❓ 任務 3：坐公車要花多久？捷運站遠不遠？", ask: "你可以問：「坐公車要多久？捷運站遠嗎？」", ans: "隱藏答案：公車要花一個多小時；捷運站就在前面，而且班次很多。", tip: "目標詞：班次、還是…吧！" }
+        ]
+      },
+      B: {
+        title: "學生 B（安同）的秘密任務卷軸",
+        intro: "你已知的資訊：你約了朋友看電影，你知道捷運站就在前面、班次很多，坐公車要花一個多小時。請點擊下方卡片詢問如玉：",
+        items: [
+          { q: "❓ 任務 1：如玉今天要去哪裡做什麼？", ask: "你可以問：「如玉，你要去哪裡看什麼？」", ans: "隱藏答案：如玉要去「世貿展覽館」看「電腦展」。", tip: "目標詞：電腦展、世貿展覽館" },
+          { q: "❓ 任務 2：如玉原本打算怎麼去？", ask: "你可以問：「你現在要去哪裡坐車？怎麼不坐捷運？」", ans: "隱藏答案：她原本要去對面坐公車，因為朋友告訴她公車直接到，不必換車。", tip: "目標詞：對面、直接、不必" },
+          { q: "❓ 任務 3：提醒如玉走慢一點", ask: "你可以說：「別急，走慢一點。你還是坐捷運吧！」", ans: "引導重點：練習用「副詞＋一點」安撫對方，並用「還是……吧！」提出建議。", tip: "目標語法：還是…吧！／走慢一點" }
+        ]
+      }
+    };
+
+    function setRole(role) {
+      document.getElementById('btnA').classList.toggle('active', role === 'A');
+      document.getElementById('btnB').classList.toggle('active', role === 'B');
+      const d = data[role];
+      let html = `<h2>${d.title}</h2><p style="margin-bottom:16px;">${d.intro}</p>`;
+      d.items.forEach((item, idx) => {
+        html += `
+          <div class="gap-card" onclick="toggleGap(${idx})">
+            <div class="gap-title"><span>${item.q}</span><span class="badge">${item.tip}</span></div>
+            <div class="gap-detail" id="gap-${idx}">
+              <div><strong>🗣️ 建議提問句：</strong>${item.ask}</div>
+              <div style="margin-top:6px;"><strong>✨ 答案揭曉：</strong>${item.ans}</div>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('sheet').innerHTML = html;
+    }
+
+    function toggleGap(idx) {
+      document.getElementById(`gap-${idx}`).classList.toggle('open');
+    }
+
+    setRole('A');
+  </script>
+</body>
+</html>
