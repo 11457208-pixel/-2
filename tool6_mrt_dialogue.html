@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BONUS 06｜台北交通轉乘情境與聽力魔法書</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #2a141c 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 18px; }
+
+    .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .sc-btn {
+      background: #2b1419;
+      color: var(--gold-light);
+      border: 1.5px solid rgba(212,175,55,0.45);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: 0.2s;
+    }
+    .sc-btn:hover, .sc-btn.active { background: var(--crimson); border-color: var(--gold); color: #fff; }
+    .panel {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 24px;
+      line-height: 1.75;
+    }
+    .line { margin-bottom: 8px; }
+    .quiz-opt {
+      background: #ebd7aa;
+      border: 1px solid #8c6d23;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .quiz-opt:hover { background: #e3c88b; }
+    .feedback { margin-top: 10px; font-weight: 800; color: var(--crimson); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">BONUS 06｜自創工具 A</span>
+    </div>
+
+    <h1>🚇 台北交通轉乘情境與聽力魔法書</h1>
+    <p class="hint">點擊下方不同目的地，立即展開模擬對話與聽力理解測驗，點擊選項即可直接獲得解析！</p>
+
+    <div class="scenarios" id="scenarios"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        title: "情境一：去世貿展覽館看電腦展",
+        route: "捷運 2 號線 → 台北車站 → 換車 → 世貿展覽館",
+        dialogue: [
+          "A：你要去哪裡？",
+          "B：我要去世貿展覽館看電腦展，準備去對面坐公車。",
+          "A：公車要花一個多小時，你還是坐捷運吧！先坐 2 號線到台北車站，再換車。",
+          "B：聽起來有點麻煩。",
+          "A：一點也不麻煩，捷運班次很多，走慢一點沒關係！"
+        ],
+        q: "聽力題：A 為什麼建議 B 坐捷運？",
+        options: [
+          { text: "A. 因為公車票比較貴", ok: false, exp: "解析：對話中沒有提到票價，而是提到公車要花一個多小時，捷運班次很多。" },
+          { text: "B. 因為公車要花一個多小時，捷運班次多", ok: true, exp: "答對了！正確抓到關鍵句：「坐公車要花一個多小時」以及「捷運的班次很多」。" },
+          { text: "C. 因為捷運直接到，不必換車", ok: false, exp: "解析：對話中公車才是直接到，捷運必須在台北車站換車喔！" }
+        ]
+      },
+      {
+        title: "情境二：去台北 101 找朋友",
+        route: "公車直接到 vs. 捷運轉乘",
+        dialogue: [
+          "A：我約了朋友六點在台北 101 見面，現在已經五點半了！",
+          "B：那你得趕快走了。你要坐公車嗎？",
+          "A：坐公車不用換車，應該比較方便吧？",
+          "B：現在下班時間很容易塞車，你還是坐捷運吧！"
+        ],
+        q: "聽力題：B 建議怎麼去台北 101？",
+        options: [
+          { text: "A. 還是坐捷運比較快", ok: true, exp: "答對了！用「還是……吧！」提出避免塞車的建議。" },
+          { text: "B. 直接走路去", ok: false, exp: "解析：時間已經五點半了，對話建議的是坐捷運而非走路。" },
+          { text: "C. 等下班時間過了再坐公車", ok: false, exp: "解析：他們約六點，所以要趕快搭捷運。" }
+        ]
+      },
+      {
+        title: "情境三：去淡水看夕陽",
+        route: "捷運紅線直接到，不必換車",
+        dialogue: [
+          "A：我們想去淡水，會不會很麻煩？",
+          "B：一點也不麻煩，紅線直接到淡水，不必換車。",
+          "A：那捷運站遠嗎？",
+          "B：就在前面，別急，我們走慢一點。"
+        ],
+        q: "聽力題：去淡水需要換車嗎？",
+        options: [
+          { text: "A. 需要在台北車站換車", ok: false, exp: "解析：對話明確說「紅線直接到淡水，不必換車」。" },
+          { text: "B. 不必換車，紅線直接到", ok: true, exp: "答對了！完美掌握「直接」與「不必」的搭配。" }
+        ]
+      }
+    ];
+
+    const scEl = document.getElementById('scenarios');
+    const panelEl = document.getElementById('panel');
+
+    function render(i) {
+      const s = scenarios[i];
+      document.querySelectorAll('.sc-btn').forEach((b, idx) => b.classList.toggle('active', idx === i));
+      let optsHtml = s.options.map((o, oi) => `<div class="quiz-opt" onclick="showExp(${i}, ${oi})">${o.text}</div>`).join('');
+      panelEl.innerHTML = `
+        <h2 style="color:var(--crimson); margin-bottom:6px;">${s.title}</h2>
+        <p style="margin-bottom:12px;"><strong>🧭 路線提示：</strong>${s.route}</p>
+        <div style="background:#ebd7aa; padding:14px; border-radius:8px; margin-bottom:16px;">
+          ${s.dialogue.map(l => `<div class="line">${l}</div>`).join('')}
+        </div>
+        <h3 style="color:var(--crimson);">${s.q}</h3>
+        ${optsHtml}
+        <div class="feedback" id="fb"></div>
+      `;
+    }
+
+    function showExp(si, oi) {
+      const o = scenarios[si].options[oi];
+      document.getElementById('fb').textContent = (o.ok ? '✅ ' : '💡 ') + o.exp;
+    }
+
+    scenarios.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'sc-btn';
+      b.innerHTML = `<strong>${s.title}</strong><br><small style="color:#d8c99b;">${s.route}</small>`;
+      b.onclick = () => render(i);
+      scEl.appendChild(b);
+    });
+    render(0);
+  </script>
+</body>
+</html>
