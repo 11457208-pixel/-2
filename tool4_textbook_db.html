@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPELL 04｜教材比對資料庫</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1f2238 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 1050px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 18px; }
+
+    .ext-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .ext-btn {
+      background: #1a472a;
+      color: var(--gold-light);
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      font-size: 0.9rem;
+    }
+    .ext-btn:hover { background: #236139; }
+
+    .table-wrap {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #d4bc8c; }
+    th { background: #8c6d23; color: #fff; }
+    tr.row-item { cursor: pointer; transition: 0.15s; }
+    tr.row-item:hover { background: #e8d2a6; }
+    .detail-panel {
+      background: #1b2033;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 20px;
+      color: var(--gold-light);
+      line-height: 1.7;
+    }
+    .detail-panel h3 { color: var(--gold); margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">SPELL 04</span>
+    </div>
+
+    <h1>📚 教材比對資料庫（點擊任一列查看教學比對解析）</h1>
+    <p class="hint">可快速連結至國教院等華語詞彙查詢資源，並點擊表格中的每個生詞直接展開備課比對說明。</p>
+
+    <div class="ext-links">
+      <a class="ext-btn" href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">🔗 國教院語文教育及編譯研究中心（COCT）</a>
+      <a class="ext-btn" href="https://www.sc-top.org.tw/" target="_blank" rel="noopener">🔗 華語文能力測驗（TOCFL）官網</a>
+      <a class="ext-btn" href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">🔗 教育部重編國語辭典</a>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>生詞</th>
+            <th>詞性</th>
+            <th>參考難度（教學評估）</th>
+            <th>本課語境功能</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <h3>👆 請點擊上方表格任一生詞</h3>
+      <p>這裡將顯示該詞在「教材銜接、近義詞辨析與課堂擴充」的詳細解釋。</p>
+    </div>
+  </div>
+
+  <script>
+    const db = [
+      { word: "約", pos: "動詞", level: "基礎級", func: "表達事先約定", note: "教材常見搭配：約時間、約見面。建議提醒學生與「請（邀請）」的語意差異。" },
+      { word: "電腦展", pos: "名詞", level: "進階級（複合詞）", func: "事件／活動名稱", note: "由兩個基礎詞組合而成，可透過「N＋展」構詞法擴充（花展、書展、車展）。" },
+      { word: "世貿展覽館", pos: "專有名詞", level: "文化地標詞", func: "地點", note: "屬台灣在地文化與生活地理詞彙，適合搭配台北捷運地圖一起教學。" },
+      { word: "對面", pos: "方位詞", level: "入門／基礎級", func: "空間方位", note: "常與「旁邊、前面、後面」整合複習，形成完整問路方位系統。" },
+      { word: "直接", pos: "副詞", level: "基礎級", func: "描述路線不中斷", note: "與「繞路、換車」形成對比；也能延伸用於抽象意義（直接告訴他）。" },
+      { word: "不必", pos: "副詞", level: "基礎偏進階", func: "表達無須如此", note: "與「不用」近義，但「不必」較常見於書面或禮貌建議中。" },
+      { word: "換車", pos: "離合詞", level: "基礎級", func: "交通動作", note: "台灣生活常用「換車／轉車」。可補充：公車轉捷運、2號線換5號線。" },
+      { word: "線", pos: "名詞", level: "基礎級", func: "捷運路線", note: "本課指捷運路線，避免學生與「電線、毛線」混淆，應透過圖示固定語境。" },
+      { word: "麻煩", pos: "形容詞／動詞", level: "基礎級", func: "評價交通方式", note: "本課作形容詞（覺得複雜不方便），也可補充禮貌請求用法「麻煩你了」。" },
+      { word: "一點也不", pos: "副詞結構", level: "基礎級重點語法", func: "強烈否定", note: "教學重點在於語氣反駁與句法位置，需與「一點兒／一點」區分。" },
+      { word: "趕快", pos: "副詞", level: "基礎級", func: "表達時間緊迫", note: "近義詞為「快點」，但「趕快」多放在主語後、動詞前（我得趕快走）。" },
+      { word: "班次", pos: "名詞", level: "進階級", func: "說明交通頻率", note: "搭配「多／少」使用。可與學生比較公車與捷運的班次差異。" }
+    ];
+
+    const tbody = document.getElementById('tbody');
+    const detail = document.getElementById('detailPanel');
+
+    db.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.className = 'row-item';
+      tr.innerHTML = `<td><strong>${item.word}</strong></td><td>${item.pos}</td><td>${item.level}</td><td>${item.func}</td>`;
+      tr.onclick = () => {
+        detail.innerHTML = `<h3>✨ 【${item.word}】教材比對與教學解析</h3><p><strong>詞性：</strong>${item.pos} ｜ <strong>教學參考難度：</strong>${item.level}</p><p>${item.note}</p>`;
+      };
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>
