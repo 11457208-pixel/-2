@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霍格華茲華語魔法備課室｜作業總覽</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+
+    :root {
+      --bg-dark: #0f111a;
+      --bg-panel: #1a1d2e;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --crimson: #740001;
+      --parchment: #f4e4bc;
+      --ink: #2b1d0e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #1f2238 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 32px 20px 60px;
+      line-height: 1.7;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .crest {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 3px;
+      color: var(--gold);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      color: var(--gold-light);
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+      margin-bottom: 10px;
+    }
+
+    .subtitle { color: #d8c99b; font-size: 1.05rem; }
+
+    /* 可點擊課文與重點預覽 */
+    .scroll-box {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 30px rgba(139, 101, 20, 0.25);
+    }
+
+    .scroll-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .scroll-content {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #8c6d23;
+      display: none;
+    }
+
+    .scroll-content.open { display: block; }
+
+    .dialogue-line { margin-bottom: 6px; }
+    .tag {
+      display: inline-block;
+      background: var(--crimson);
+      color: var(--gold-light);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin: 4px 4px 0 0;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      color: var(--gold);
+      margin: 28px 0 16px;
+      border-left: 4px solid var(--gold);
+      padding-left: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #1e2236, #141726);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold);
+      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.25);
+    }
+
+    .card.special {
+      border-color: #c73e3e;
+      background: linear-gradient(145deg, #2b1419, #18121f);
+    }
+
+    .card-num {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      color: var(--gold-light);
+    }
+
+    .card p {
+      font-size: 0.93rem;
+      color: #c9c2ad;
+      margin-bottom: 16px;
+    }
+
+    .enter-btn {
+      font-size: 0.9rem;
+      color: var(--gold);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      font-size: 0.88rem;
+      color: #9e9680;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="crest">✦ HOGWARTS MANDARIN ARCHIVE ✦</div>
+      <h1>霍格華茲華語魔法備課室</h1>
+      <p class="subtitle">點擊任一魔法道具，即可開啟對應的互動教學與備課工具</p>
+    </header>
+
+    <!-- 可點擊展開的課文卷軸 -->
+    <div class="scroll-box">
+      <div class="scroll-header" onclick="toggleScroll()">
+        <span>📜 本課魔法卷軸：《坐捷運還是坐公車？》（點擊展開課文、生詞與語法點）</span>
+        <span id="scroll-icon">▼ 展開</span>
+      </div>
+      <div class="scroll-content" id="scroll-content">
+        <p class="dialogue-line"><strong>如玉：</strong>安同，早！你要去哪裡？</p>
+        <p class="dialogue-line"><strong>安同：</strong>早！我約了朋友一起去看電影，你呢？</p>
+        <p class="dialogue-line"><strong>如玉：</strong>我要去看電腦展。</p>
+        <p class="dialogue-line"><strong>安同：</strong>你去哪裡看電腦展？</p>
+        <p class="dialogue-line"><strong>如玉：</strong>世貿展覽館，我現在要去對面坐公車。</p>
+        <p class="dialogue-line"><strong>安同：</strong>那裡離台北101不遠，妳怎麼不坐捷運呢？</p>
+        <p class="dialogue-line"><strong>如玉：</strong>朋友告訴我公車直接到展覽館，不必換車。</p>
+        <p class="dialogue-line"><strong>安同：</strong>坐捷運也很方便。妳先坐2號線到台北車站，再換車到展覽館。</p>
+        <p class="dialogue-line"><strong>如玉：</strong>聽起來坐捷運比較麻煩。</p>
+        <p class="dialogue-line"><strong>安同：</strong>一點也不麻煩，捷運比較快，坐公車要花一個多小時。你還是坐捷運吧！</p>
+        <p class="dialogue-line"><strong>如玉：</strong>捷運站遠嗎？</p>
+        <p class="dialogue-line"><strong>安同：</strong>捷運站就在前面。</p>
+        <p class="dialogue-line"><strong>如玉：</strong>謝謝！我得趕快走了。</p>
+        <p class="dialogue-line"><strong>安同：</strong>別急，走慢一點。捷運的班次很多。</p>
+        <p class="dialogue-line"><strong>如玉：</strong>好，我們下禮拜見。</p>
+        <div style="margin-top: 12px;">
+          <strong>目標生詞：</strong>
+          <span class="tag">約</span><span class="tag">電腦展</span><span class="tag">世貿展覽館</span>
+          <span class="tag">對面</span><span class="tag">直接</span><span class="tag">不必</span>
+          <span class="tag">換車</span><span class="tag">線</span><span class="tag">麻煩</span>
+          <span class="tag">一點也不</span><span class="tag">趕快</span><span class="tag">班次</span>
+        </div>
+        <div style="margin-top: 8px;">
+          <strong>語法點：</strong>
+          <span class="tag" style="background:#1a472a;">強烈否定：一點也不……</span>
+          <span class="tag" style="background:#1a472a;">建議選擇：還是……吧！</span>
+          <span class="tag" style="background:#1a472a;">副詞修飾：點（一點）</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">🪄 基礎必備 5 項魔法工具（課堂教學內容）</h2>
+    <div class="grid">
+      <a class="card" href="tool1_vocab_ppt.html">
+        <div>
+          <div class="card-num">SPELL 01</div>
+          <h3>生詞簡報製作提示詞生成器</h3>
+          <p>點擊任一生詞即可直接查看釋義、例句、教學重點，並自動產出簡報製作 AI 提示詞。</p>
+        </div>
+        <span class="enter-btn">施展魔法 →</span>
+      </a>
+
+      <a class="card" href="tool2_grammar_ppt.html">
+        <div>
+          <div class="card-num">SPELL 02</div>
+          <h3>語法點簡報製作提示詞生成器</h3>
+          <p>點擊三大語法點，立即展開句型結構、學生常見偏誤與簡報 AI 提示詞。</p>
+        </div>
+        <span class="enter-btn">施展魔法 →</span>
+      </a>
+
+      <a class="card" href="tool3_vocab_media.html">
+        <div>
+          <div class="card-num">SPELL 03</div>
+          <h3>生詞示意表徵圖／影片生成器</h3>
+          <p>點選生詞直接查看視覺表徵設計概念，並一鍵複製圖像／影片生成提示詞。</p>
+        </div>
+        <span class="enter-btn">施展魔法 →</span>
+      </a>
+
+      <a class="card" href="tool4_textbook_db.html">
+        <div>
+          <div class="card-num">SPELL 04</div>
+          <h3>教材比對資料庫</h3>
+          <p>點擊每個生詞即可檢視等級參考、詞性與國教院／詞彙分級查詢直達連結。</p>
+        </div>
+        <span class="enter-btn">施展魔法 →</span>
+      </a>
+
+      <a class="card" href="tool5_info_gap.html">
+        <div>
+          <div class="card-num">SPELL 05</div>
+          <h3>Information Gap 資訊差工作單</h3>
+          <p>切換巫師 A／巫師 B 視角，點擊提示框即可直接查看答案與提問句型引導。</p>
+        </div>
+        <span class="enter-btn">施展魔法 →</span>
+      </a>
+    </div>
+
+    <h2 class="section-title">⚡ 進階決勝 2 項自創魔法工具（自主發想）</h2>
+    <div class="grid">
+      <a class="card special" href="tool6_mrt_dialogue.html">
+        <div>
+          <div class="card-num">BONUS 06｜自創工具 A</div>
+          <h3>台北交通轉乘情境與聽力魔法書</h3>
+          <p>解決外籍生聽不懂換車與路線的痛點，點擊選項直接展開對話腳本、聽力解析與口說引導。</p>
+        </div>
+        <span class="enter-btn">開啟秘笈 →</span>
+      </a>
+
+      <a class="card special" href="tool7_grammar_cards.html">
+        <div>
+          <div class="card-num">BONUS 07｜自創工具 B</div>
+          <h3>語法語用情境卡與偏誤診療室</h3>
+          <p>點擊每張情境選項直接獲得「一點也不／還是…吧／副詞＋一點」的即時語用解釋。</p>
+        </div>
+        <span class="enter-btn">開啟秘笈 →</span>
+      </a>
+    </div>
+
+    <footer>
+      <p>✦ Made with Hogwarts Magic &amp; Mandarin Pedagogy ✦</p>
+    </footer>
+  </div>
+
+  <script>
+    function toggleScroll() {
+      const box = document.getElementById('scroll-content');
+      const icon = document.getElementById('scroll-icon');
+      const isOpen = box.classList.toggle('open');
+      icon.textContent = isOpen ? '▲ 收合' : '▼ 展開';
+    }
+  </script>
+</body>
+</html>
