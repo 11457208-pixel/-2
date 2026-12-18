@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BONUS 07｜語法語用情境卡與偏誤診療室</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #2a141c 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 20px; }
+
+    .card {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .card h3 { color: var(--crimson); margin-bottom: 8px; }
+    .opt {
+      background: #ebd7aa;
+      border: 1px solid #8c6d23;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .opt:hover { background: #e3c88b; }
+    .explain {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #23180c;
+      color: #f3e5ab;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.6;
+    }
+    .explain.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">BONUS 07｜自創工具 B</span>
+    </div>
+
+    <h1>🧪 語法語用情境卡與偏誤診療室</h1>
+    <p class="hint">點擊每張情境卡片中的句子選項，魔法診所會立即告訴你「對不對」以及「為什麼這樣說」！</p>
+
+    <div id="cards"></div>
+  </div>
+
+  <script>
+    const cards = [
+      {
+        title: "情境 1｜反駁對方「坐捷運很麻煩」",
+        options: [
+          { text: "A. 一點也不麻煩！", msg: "✅ 完全正確！「一點也不＋形容詞」用於強烈否定，反駁對方的擔心。" },
+          { text: "B. 不一點麻煩！", msg: "❌ 偏誤診斷：中文不能說「不一點」。必須把「一點也不」放在形容詞前面。" },
+          { text: "C. 一點麻煩也不！", msg: "⚠️ 語序不自然。標準句型為「一點（也／都）不＋形容詞」。" }
+        ]
+      },
+      {
+        title: "情境 2｜外面下大雨，想給朋友最好的交通建議",
+        options: [
+          { text: "A. 你還是坐捷運吧！", msg: "✅ 完全正確！「還是……吧！」表示經過比較後，提出較佳的建議。" },
+          { text: "B. 你還是坐捷運嗎？", msg: "⚠️ 語氣改變：「嗎」變成疑問句，無法表達推薦與建議的語用功能。" }
+        ]
+      },
+      {
+        title: "情境 3｜安同勸如玉不要著急、走慢一些",
+        options: [
+          { text: "A. 別急，走一點慢。", msg: "❌ 偏誤診斷：受英文 a little slow 影響。中文應把「一點」放在形容詞後面。" },
+          { text: "B. 別急，走慢一點。", msg: "✅ 完全正確！「形容詞＋一點」表示程度輕微，語氣柔和親切。" }
+        ]
+      }
+    ];
+
+    const container = document.getElementById('cards');
+    cards.forEach((c, ci) => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      let html = `<h3>${c.title}</h3>`;
+      c.options.forEach((o, oi) => {
+        html += `<div class="opt" onclick="show(${ci}, ${oi})">${o.text}</div>`;
+      });
+      html += `<div class="explain" id="exp-${ci}"></div>`;
+      div.innerHTML = html;
+      container.appendChild(div);
+    });
+
+    function show(ci, oi) {
+      const box = document.getElementById(`exp-${ci}`);
+      box.textContent = cards[ci].options[oi].msg;
+      box.classList.add('open');
+    }
+  </script>
+</body>
+</html>
