@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPELL 03｜生詞示意表徵圖／影片生成器</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1f2238 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 20px; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 22px; }
+    .chip {
+      background: #1b2033;
+      color: var(--gold-light);
+      border: 1px solid rgba(212,175,55,0.45);
+      border-radius: 10px;
+      padding: 12px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .chip:hover, .chip.active { background: #3b2654; border-color: var(--gold); color: #fff; font-weight: 800; }
+
+    .panel {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+    }
+    .title { font-size: 1.7rem; font-weight: 800; color: var(--crimson); margin-bottom: 12px; border-bottom: 2px solid #8c6d23; padding-bottom: 8px; }
+    .visual-concept { background: #e8d2a6; padding: 14px; border-radius: 8px; margin-bottom: 14px; line-height: 1.7; }
+    .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .prompt-grid { grid-template-columns: 1fr; } }
+    .prompt-card { background: #23180c; color: #f3e5ab; padding: 14px; border-radius: 8px; }
+    .prompt-card h4 { color: var(--gold); margin-bottom: 8px; }
+    .prompt-text { font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; margin-bottom: 10px; }
+    .copy-btn { background: var(--crimson); color: var(--gold-light); border: 1px solid var(--gold); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">SPELL 03</span>
+    </div>
+
+    <h1>🖼️ 生詞示意表徵圖／影片生成器</h1>
+    <p class="hint">點擊任一生詞，立即獲得「視覺表徵設計概念」與可直接複製給繪圖／影片 AI（如 Midjourney、Veo）的雙提示詞。</p>
+
+    <div class="grid-cards" id="chips"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <script>
+    const mediaData = [
+      { word: "約", concept: "兩位年輕巫師學生看著發光的羊皮紙行事曆與時鐘，比出「OK」約定一起去看的動作。", img: "Two young students shaking hands warmly next to a glowing calendar and clock icon, Hogwarts aesthetic illustration, warm golden lighting, clear visual metaphor for making an appointment, clean composition, no text.", vid: "A 5-second animation: one student taps a glowing pocket watch and points at a calendar icon, the other nods happily and waves. Warm magical classroom style, clear action representing 'making plans'." },
+      { word: "電腦展", concept: "大型現代展覽廳內，學生們圍觀發光的全息投影筆電與未來科技攤位。", img: "Bright modern tech exhibition hall with glowing holographic laptops and futuristic computer booths, diverse visitors exploring, magical gold accents blended with sci-fi technology, educational illustration, no text.", vid: "Smooth camera pan across a lively computer exhibition hall with glowing screens and interactive gadgets, students smiling and trying a floating keyboard." },
+      { word: "世貿展覽館", concept: "遠景呈現台北101大樓旁的大型展覽建築，一眼看出地標相對位置。", img: "Scenic daylight illustration of Taipei World Trade Center Exhibition Hall situated near the iconic Taipei 101 skyscraper, clear blue sky, subtle golden storybook style, educational landmark art.", vid: "Aerial drone-style animated reveal starting from Taipei 101 zooming gently down to the large exhibition hall right nearby, sunny vibrant mood." },
+      { word: "對面", concept: "一條馬路兩側各站著公車站牌與角色，用發光箭頭明確標示「正對面」的空間關係。", img: "Top-down isometric illustration of a city street: a girl on the left sidewalk looking directly across the crosswalk to a bus stop on the opposite sidewalk, clear visual contrast, warm storybook style, no text.", vid: "A student stands on one side of a street, looks straight across the zebra crossing where a bus arrives at the opposite bus stop, camera swings across to emphasize 'opposite side'." },
+      { word: "直接", concept: "一條筆直發光的金色路線直接連到目的地，完全沒有任何轉彎或停靠點。", img: "Minimalist visual metaphor map showing a glowing straight golden arrow connecting a bus directly to an exhibition hall without stops or curves, Harry Potter marauder map style, clean and easy to understand.", vid: "Animated magical ink line shoots straight across a parchment map from point A to point B without pausing or branching." },
+      { word: "不必", concept: "畫面上一個學生微笑著輕輕揮手，將「換車箭頭／多餘車票」推開，表示不需要。", img: "Friendly student smiling and waving hand gently away from a cluttered transfer ticket icon, green checkmark beside a simple straight route, clear educational illustration, warm lighting.", vid: "A character looks at a complicated transfer sign, shakes head gently with a relaxed smile, and walks straight toward the direct entrance." },
+      { word: "換車", concept: "角色從藍色路線列車走出來，跟著地面指引箭頭走進橘色路線列車。", img: "Clear cross-section diagram illustration of a metro station platform: a commuter stepping off a blue train and walking along a glowing path to board a red train, educational storybook style, no text.", vid: "A 5-second clip showing a commuter exiting Line 2 train, following a bright floor arrow, and stepping smoothly onto another line's train." },
+      { word: "線", concept: "像地鐵圖一樣交錯的紅、藍、綠三條發光路線，強調「2號線」等交通路線概念。", img: "Stylized clean metro transit map with vivid red, blue, and green glowing lines intersecting on a dark parchment background, minimalist Hogwarts map aesthetic, no text.", vid: "Glowing colored transit lines draw themselves across a stylized city map, pulsing warmly at transfer stations." },
+      { word: "麻煩", concept: "一個人被一堆打結的線、地圖、鬧鐘包圍，抓頭露出困擾的表情。", img: "Expressive cartoon student scratching head looking overwhelmed while tangled in complicated arrows, maps, and clocks, clear emotion representing 'troublesome', warm illustration.", vid: "A character tries to fold a huge chaotic map that keeps popping back open, sighing and looking comically frustrated." },
+      { word: "一點也不", concept: "角色輕鬆地雙手一攤、笑得很開心，把原本的烏雲或「麻煩」圖示瞬間吹散。", img: "Cheerful student shrugging effortlessly with a bright smile as tiny dark storm clouds dissolve into golden sparkles, clear visual metaphor for 'not at all', storybook art.", vid: "A worried cloud floats near a character, who snaps fingers and smiles widely, turning the cloud into harmless golden dust instantly." },
+      { word: "趕快", concept: "學生看著手錶驚訝，腳下帶風快速小跑起來的動感畫面。", img: "Dynamic illustration of a student glancing at a pocket watch and jogging briskly with subtle motion lines and flying scarf, clear visual cue for 'hurry up', Hogwarts style.", vid: "Student checks watch, eyes widen, and dashes forward energetically along the station corridor with light speed lines." },
+      { word: "班次", concept: "月台上電子看板旁，一班又一班列車整齊密集地連續進站。", img: "Clean side-view illustration of a modern metro platform with a sequence of frequent incoming trains lined up softly in motion, clock icon showing short intervals, warm illustration.", vid: "Time-lapse style animation of a metro platform where trains arrive smoothly one after another every few seconds, showing high frequency." }
+    ];
+
+    const chipsEl = document.getElementById('chips');
+    const panelEl = document.getElementById('panel');
+
+    function render(i) {
+      const m = mediaData[i];
+      document.querySelectorAll('.chip').forEach((c, idx) => c.classList.toggle('active', idx === i));
+      panelEl.innerHTML = `
+        <div class="title">🎨 ${m.word}｜視覺表徵設計</div>
+        <div class="visual-concept"><strong>💡 教學示意圖概念：</strong>${m.concept}</div>
+        <div class="prompt-grid">
+          <div class="prompt-card">
+            <h4>🖼️ 圖片生成提示詞 (Image Prompt)</h4>
+            <div class="prompt-text" id="imgP">${m.img}</div>
+            <button class="copy-btn" onclick="copyText('imgP')">複製圖片提示詞</button>
+          </div>
+          <div class="prompt-card">
+            <h4>🎬 影片生成提示詞 (Video Prompt)</h4>
+            <div class="prompt-text" id="vidP">${m.vid}</div>
+            <button class="copy-btn" onclick="copyText('vidP')">複製影片提示詞</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyText(id) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => alert('已複製提示詞！'));
+    }
+
+    mediaData.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = m.word;
+      b.onclick = () => render(i);
+      chipsEl.appendChild(b);
+    });
+    render(0);
+  </script>
+</body>
+</html>
