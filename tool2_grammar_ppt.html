@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPELL 02｜語法點簡報製作提示詞生成器</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Noto+Serif+TC:wght@400;600;800&display=swap');
+    :root { --gold: #d4af37; --gold-light: #f3e5ab; --parchment: #f4e4bc; --ink: #2b1d0e; --crimson: #740001; --slytherin: #1a472a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1f2238 0%, #0b0d14 100%);
+      color: var(--gold-light);
+      font-family: 'Noto Serif TC', serif;
+      min-height: 100vh;
+      padding: 24px 18px 50px;
+    }
+    .container { max-width: 1050px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.4); padding-bottom: 12px; }
+    .back { color: var(--gold); text-decoration: none; font-weight: 600; }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    .hint { color: #c9c2ad; font-size: 0.95rem; margin-bottom: 20px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tab-btn {
+      background: #1b2033;
+      color: var(--gold-light);
+      border: 1.5px solid rgba(212,175,55,0.45);
+      border-radius: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--slytherin);
+      border-color: var(--gold);
+      color: #fff;
+      font-weight: 800;
+      transform: translateY(-2px);
+    }
+
+    .spellbook {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 3px solid #8c6d23;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55), inset 0 0 35px rgba(139,101,20,0.22);
+    }
+    .g-title { font-size: 1.7rem; font-weight: 800; color: var(--crimson); border-bottom: 2px solid #8c6d23; padding-bottom: 10px; margin-bottom: 16px; }
+    .structure-box {
+      background: #e6cfa0;
+      border-left: 5px solid var(--slytherin);
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      border-radius: 0 8px 8px 0;
+    }
+    .block { margin-bottom: 14px; line-height: 1.7; }
+    .label { font-weight: 800; color: var(--crimson); display: block; margin-bottom: 4px; }
+    .error-box { background: #fbe9e7; border: 1px dashed #b71c1c; padding: 10px 14px; border-radius: 8px; }
+    .prompt-box {
+      background: #23180c;
+      color: #f3e5ab;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-top: 6px;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      background: var(--crimson);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回霍格華茲封面頁</a>
+      <span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.9rem;">SPELL 02</span>
+    </div>
+
+    <h1>📜 語法點簡報製作提示詞生成器</h1>
+    <p class="hint">點擊下方任一個核心語法點，直接展開句型結構、學生常見偏誤解析，與簡報製作 AI 提示詞。</p>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="spellbook" id="spellbook"></div>
+  </div>
+
+  <script>
+    const grammarData = [
+      {
+        name: "強烈否定：一點也不……",
+        pattern: "主語 ＋ 一點（也／都）＋ 不／沒 ＋ 形容詞／動詞",
+        meaning: "用來表達「完全不、絲毫不」，加強否定的語氣。通常用來反駁對方的猜測或擔心。",
+        textbook: "一點也不麻煩，捷運比較快。",
+        examples: [
+          "這個地方一點也不遠，走路只要五分鐘。",
+          "我覺得中文一點也不難，很有趣！"
+        ],
+        error: "常見偏誤：學生常忘記「也／都」，或誤說成「不一點麻煩」。正確應將「一點也不」放在形容詞或動詞之前。",
+        teaching: "教師可用誇張表情示範「麻煩嗎？一點也不麻煩！」並讓學生兩兩做反駁練習。"
+      },
+      {
+        name: "建議選擇：還是……吧！",
+        pattern: "主語 ＋ 還是 ＋ 動詞片語／選擇 ＋ 吧！",
+        meaning: "表示經過比較或考量後，提出「比較好、比較推薦」的建議，語氣委婉且帶有說服力。",
+        textbook: "坐公車要花一個多小時。你還是坐捷運吧！",
+        examples: [
+          "外面下雨了，我們還是搭計程車吧！",
+          "時間不早了，你還是趕快回家吧！"
+        ],
+        error: "常見偏誤：學生容易把它跟「還是（選擇問句：A還是B？）」混淆。需強調句尾有「吧」，屬於建議陳述句而非問句。",
+        teaching: "可先給一個「問題情境（如：公車要一小時、下雨了）」，再讓學生用「還是……吧！」提出最佳解。"
+      },
+      {
+        name: "副詞修飾：點（一點）",
+        pattern: "形容詞／動詞 ＋ 一點（兒）",
+        meaning: "放在形容詞或動詞後面，表示程度輕微或語氣柔和的勸告／請求（相當於 a little / a bit）。",
+        textbook: "別急，走慢一點。捷運的班次很多。",
+        examples: [
+          "請說慢一點，我聽不太懂。",
+          "今天早一點睡，明天要去看電腦展。"
+        ],
+        error: "常見偏誤：受英文影響，學生常說「一點慢（a little slow）」。中文在祈使句或比較語氣中，應將「一點」放在形容詞後方（慢一點）。",
+        teaching: "搭配肢體動作或速度對比（快 vs. 慢一點），讓學生直覺掌握詞序。"
+      }
+    ];
+
+    const tabsEl = document.getElementById('tabs');
+    const bookEl = document.getElementById('spellbook');
+
+    function renderGrammar(index) {
+      const g = grammarData[index];
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+      const promptText = `請幫我製作一組共 3 頁的華語語法教學簡報，主題風格為「哈利波特魔法學院風」。\n\n目標語法點：${g.name}\n句型公式：${g.pattern}\n語法功能：${g.meaning}\n課文原句：${g.textbook}\n教學提醒：${g.error}\n\n請規劃：\n- 第 1 頁：情境導入（用魔法生活情境引出需求）＋句型公式視覺化拆解\n- 第 2 頁：課文例句與 2 個生活替換例句＋「常見偏誤對比（❌ vs. ✅）」\n- 第 3 頁：課堂即時互動練習題 2 題（附答案解析）`;
+
+      bookEl.innerHTML = `
+        <div class="g-title">${g.name}</div>
+        <div class="structure-box">句型公式：${g.pattern}</div>
+        <div class="block"><span class="label">✨ 語法意義與語用：</span>${g.meaning}</div>
+        <div class="block"><span class="label">📖 課文原句：</span>${g.textbook}</div>
+        <div class="block"><span class="label">💬 延伸生活例句：</span>${g.examples.map(e => `• ${e}`).join('<br>')}</div>
+        <div class="block error-box"><span class="label">⚠️ 學生常見偏誤：</span>${g.error}</div>
+        <div class="block"><span class="label">🎓 課堂教學活動建議：</span>${g.teaching}</div>
+        <div class="block">
+          <span class="label">🪄 自動生成的語法簡報 AI 提示詞：</span>
+          <div class="prompt-box" id="promptBox">${promptText}</div>
+          <button class="copy-btn" onclick="copyPrompt()">📋 複製這段提示詞</button>
+        </div>
+      `;
+    }
+
+    function copyPrompt() {
+      navigator.clipboard.writeText(document.getElementById('promptBox').textContent)
+        .then(() => alert('已複製語法簡報魔法提示詞！'));
+    }
+
+    grammarData.forEach((g, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn';
+      btn.textContent = g.name;
+      btn.onclick = () => renderGrammar(i);
+      tabsEl.appendChild(btn);
+    });
+    renderGrammar(0);
+  </script>
+</body>
+</html>
